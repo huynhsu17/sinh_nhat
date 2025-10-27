@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Thiệp Sinh Nhật Bí Mật 🎂</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Comic Sans MS', cursive;
+      background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+      overflow: hidden;
+      text-align: center;
+      color: white;
+    }
+
+    /* Màn hình nhập mật khẩu */
+    #password-screen {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: linear-gradient(135deg, #ffc1cc, #fff3cd);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      animation: fadeIn 1s ease-in-out;
+    }
+
+    #password-screen h2 {
+      color: #ff4081;
+      font-size: 2em;
+      margin-bottom: 20px;
+    }
+
+    #password-screen input {
+      padding: 10px 15px;
+      font-size: 1.2em;
+      border: 2px solid #ff80ab;
+      border-radius: 10px;
+      outline: none;
+      text-align: center;
+    }
+
+    #password-screen button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      background-color: #ff80ab;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1em;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    #password-screen button:hover {
+      background-color: #ff4081;
+    }
+
+    /* Thiệp */
+    #card {
+      display: none;
+      animation: fadeIn 2s ease-in-out;
+      position: relative;
+      z-index: 2;
+    }
+
+    h1 {
+      color: #ff80ab;
+      font-size: 3em;
+      margin-top: 50px;
+      text-shadow: 2px 2px 8px #fff;
+    }
+
+    a {
+      color: #eee;
+      font-size: 1em;
+      margin-bottom: 40px;
+    }
+
+  .image-slideshow {
+  width: 90%;           /* Chiếm gần hết màn hình điện thoại */
+  max-width: 400px;     /* Giới hạn trên tablet/desktop */
+  margin: 20px auto;
+  position: relative;
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 0 20px rgba(255,255,255,0.3);
+}
+    .slide {
+      display: none;
+      width: 100%;
+    }
+    .slide img {
+  width: 100%;        /* Chiếm hết chiều ngang container */
+  height: auto;       /* Giữ tỉ lệ ảnh */
+  max-width: 90vw;    /* Không vượt quá 90% chiều rộng màn hình */
+  max-height: 60vh;   /* Không vượt quá 60% chiều cao màn hình */
+  border-radius: 15px;
+  object-fit: cover;  /* Giữ ảnh vừa đầy đủ vừa cắt nhẹ nếu cần */
+  display: block;
+  margin: 0 auto;     /* Canh giữa ảnh */
+}
+    footer {
+      margin-top: 30px;
+      color: #aaa;
+      font-size: 1em;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    img {
+      max-width: 300px;
+      height: 400px;
+    }
+
+    /* Canvas pháo hoa nền */
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+      transition: opacity 2s ease-out;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Canvas pháo hoa -->
+  <canvas id="fireworks"></canvas>
+
+  <!-- Màn hình nhập mật khẩu -->
+  <div id="password-screen">
+    <h2>🔒 Nhập mật khẩu để xem thiệp sinh nhật 🎉</h2>     
+    <input type="password" id="password-input" placeholder="Nhập mật khẩu...">
+    <button onclick="checkPassword()">Mở thiệp</button>
+    <a id="error-msg" style="color:red; display:none; margin-top:10px;">Sai mật khẩu rồi 🎂</a>
+  </div>
+
+  <!-- Nội dung thiệp -->
+  <div id="card">
+    <h1>🎂 Chúc Mừng Sinh Nhật, <span style="color:#ffb6c1;">Thảo!</span> 🎉</h1>
+    <a>Tuổi mới chúc em luôn vui vẻ, hạnh phúc và ngập tràn tiếng cười trong ngày đặc biệt này 💖</a><br>
+    <a>Chúc em đạt được nhiều thành công trong công việc cũng như trong cuộc sống 🌈</a><br>
+    <a>Và đặc biệt, tình yêu thương của anh dành cho em mãi mãi 💕</a>
+
+    <div class="image-slideshow">
+      <div class="slide"><img src="image1.jpg" alt=""></div>
+      <div class="slide"><img src="image2.jpg" alt=""></div>
+      <div class="slide"><img src="image3.jpg" alt=""></div>
+      <div class="slide"><img src="image4.jpg" alt=""></div>
+      <div class="slide"><img src="image5.jpg" alt=""></div>
+      <div class="slide"><img src="image6.jpg" alt=""></div>
+    </div>
+
+    <audio id="birthday-music">
+      <source src="nhac.mp3" type="audio/mpeg">
+    </audio>
+
+    <footer>🎁 Thiệp được tạo với 💕 bởi Huỳnh Sữ</footer>
+  </div>
+
+  <script>
+    const CORRECT_PASSWORD = "011199";
+
+    function checkPassword() {
+      const input = document.getElementById("password-input").value;
+      const error = document.getElementById("error-msg");
+
+      if (input === CORRECT_PASSWORD) {
+        document.getElementById("password-screen").style.display = "none";
+        document.getElementById("card").style.display = "block";
+        startSlideshow();
+        startFireworks(); 
+        playMusic();
+      } else {
+        error.style.display = "block";
+      }
+    }
+
+    // --- Phát nhạc ---
+    function playMusic() {
+      const music = document.getElementById("birthday-music");
+      music.play();
+    }
+
+    // --- Slideshow ---
+    let slideIndex = 0;
+    function startSlideshow() { showSlides(); }
+    function showSlides() {
+      let slides = document.getElementsByClassName("slide");
+      for (let i = 0; i < slides.length; i++) slides[i].style.display = "none";
+      slideIndex++;
+      if (slideIndex > slides.length) { slideIndex = 1 }
+      slides[slideIndex - 1].style.display = "block";
+      setTimeout(showSlides, 3000);
+    }
+
+    // --- Pháo hoa động (hiện rồi mất) ---
+    function startFireworks() {
+      const canvas = document.getElementById("fireworks");
+      const ctx = canvas.getContext("2d");
+      let particles = [];
+      let fireworksActive = true; // 🔥 trạng thái bật/tắt
+
+      function resize() {
+        canvas.width = innerWidth;
+        canvas.height = innerHeight;
+      }
+      resize();
+      window.addEventListener("resize", resize);
+
+      function random(min, max) {
+        return Math.random() * (max - min) + min;
+      }
+
+      class Particle {
+        constructor(x, y, color) {
+          this.x = x;
+          this.y = y;
+          this.color = color;
+          this.size = random(2, 4);
+          this.speedX = random(-3, 3);
+          this.speedY = random(-3, 3);
+          this.life = 100;
+        }
+        update() {
+          this.x += this.speedX * 0.6;
+          this.y += this.speedY * 0.6;
+          this.speedY += 0.02;
+          this.size *= 0.98;
+          this.life--;
+        }
+        draw() {
+          ctx.globalCompositeOperation = "lighter";
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+          ctx.fillStyle = this.color;
+          ctx.fill();
+        }
+      }
+
+      function createFirework() {
+        const x = random(100, canvas.width - 100);
+        const y = random(100, canvas.height / 2);
+        const colors = ["#ff4d6d", "#ffd60a", "#4de0ff", "#7c3aed", "#6effa3", "#ff8a00"];
+        for (let i = 0; i < 60; i++) {
+          particles.push(new Particle(x, y, colors[Math.floor(Math.random() * colors.length)]));
+        }
+      }
+
+      function animate() {
+        requestAnimationFrame(animate);
+        ctx.fillStyle = "rgba(0, 0, 0, 0.2)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        particles.forEach((p, i) => {
+          p.update();
+          p.draw();
+          if (p.life <= 0 || p.size <= 0.3) particles.splice(i, 1);
+        });
+      }
+
+      const fireworkInterval = setInterval(() => {
+        if (fireworksActive) createFirework();
+      }, 1000);
+
+      // 🔥 Sau 10 giây, pháo hoa mờ dần và biến mất
+      setTimeout(() => {
+        fireworksActive = false;
+        canvas.style.opacity = "0"; // fade out pháo hoa
+        setTimeout(() => {
+          clearInterval(fireworkInterval);
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }, 2000);
+      }, 10000);
+
+      animate();
+    }
+  </script>
+</body>
+</html>
